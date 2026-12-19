@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prospecção de clientes</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Prospecção</h1>
+  <input id="search" type="search" placeholder="Buscar por nome ou local" aria-label="Buscar">
+  <button id="newBtn" class="primary">+ Novo</button>
+  <details class="menu">
+    <summary aria-label="Backup">Backup</summary>
+    <div>
+      <button id="exportBtn">Exportar backup</button>
+      <label class="btn">Importar backup<input id="importInput" type="file" accept="application/json,.json" hidden></label>
+    </div>
+  </details>
+</header>
+
+<main id="grid"></main>
+<p id="empty" class="muted center" hidden>Nenhum cliente salvo ainda. Toque em <b>+ Novo</b>.</p>
+
+<dialog id="viewDlg"></dialog>
+
+<dialog id="formDlg">
+  <form id="form" class="dlg">
+    <div class="dlg-head"><h2 id="formTitle">Novo cliente</h2><button type="button" class="cancel" aria-label="Fechar">✕</button></div>
+    <label>Nome *<input name="name" required></label>
+    <label>Local / endereço<input name="location" placeholder="Rua, bairro, cidade"></label>
+    <label>Link do mapa (opcional)<input name="mapsUrl" inputmode="url" placeholder="Cole o link do Google Maps"></label>
+    <label class="check"><input name="hasSite" type="checkbox"> Tem site</label>
+    <label id="siteRow">Endereço do site<input name="siteUrl" inputmode="url" placeholder="www.exemplo.com.br"></label>
+
+    <fieldset>
+      <legend>Print principal (capa do card)</legend>
+      <div id="mainPreview"></div>
+      <label class="btn small">Escolher imagem<input id="mainInput" type="file" accept="image/*" hidden></label>
+    </fieldset>
+
+    <fieldset>
+      <legend>Tópicos — o que pode melhorar</legend>
+      <div id="topics"></div>
+      <button type="button" id="addTopic" class="small">+ Tópico</button>
+    </fieldset>
+
+    <div class="actions">
+      <button type="button" class="cancel">Cancelar</button>
+      <button class="primary">Salvar</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="lightbox"><img alt="Print ampliado"></dialog>
+
+<script src="app.js"></script>
+</body>
+</html>
