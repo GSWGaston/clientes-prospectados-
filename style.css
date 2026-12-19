@@ -100,3 +100,4 @@ img.main { width: 100%; border-radius: 10px; }
 [hidden] { display: none !important; }
 .tag { justify-self: start; font-size: .75rem; font-weight: 600; text-transform: uppercase; letter-spacing: .03em; padding: .15rem .55rem; border-radius: 99px; background: #e0e7ff; color: #3730a3; vertical-align: middle; }
 #addTopic { justify-self: start; }
+.hint { font-size: .85rem; margin: 0; }

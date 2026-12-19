@@ -25,6 +25,12 @@ try {
   await page.fill('#topics input[data-k=title]', 'Lento no celular');
   await page.fill('#topics textarea', 'Imagens pesadas');
   await page.setInputFiles('#topics [data-add-img]', [png, png]);
+  // paste an image while focused in the topic textarea
+  await page.evaluate(async () => {
+    const dt = new DataTransfer();
+    dt.items.add(new File([await (await fetch('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==')).blob()], 'p.png', { type: 'image/png' }));
+    document.querySelector('#topics textarea').dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true }));
+  });
   await page.click('#form button.primary');
   await page.waitForSelector('#formDlg', { state: 'hidden' });
   await page.reload();
@@ -35,7 +41,7 @@ try {
   assert.match(await card.innerText(), /Tem site/);
   assert.match(await card.innerText(), /^PADARIA$/m);
   await card.click();
-  assert.equal(await page.locator('#viewDlg .topic img').count(), 2);
+  assert.equal(await page.locator('#viewDlg .topic img').count(), 3);
   assert.equal(await page.locator('#viewDlg a[href="https://padariasol.com.br"]').count(), 1);
   // export -> delete -> import round trip
   await page.click('#viewDlg [data-close]');
@@ -48,7 +54,7 @@ try {
   await page.setInputFiles('#importInput', file);
   await page.waitForSelector('.card');
   await page.click('.card');
-  assert.equal(await page.locator('#viewDlg .topic img').count(), 2);
+  assert.equal(await page.locator('#viewDlg .topic img').count(), 3);
   console.log('smoke ok');
 } finally {
   await browser.close();

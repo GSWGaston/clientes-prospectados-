@@ -143,6 +143,15 @@ $('#form').onsubmit = async e => {
 const askDiscard = () => confirm('Descartar alterações?');
 document.querySelectorAll('#form .cancel').forEach(b => b.onclick = () => askDiscard() && $('#formDlg').close());
 $('#formDlg').oncancel = e => { if (!askDiscard()) e.preventDefault(); }; // Esc / back button on mobile
+// Ctrl+V an image: goes to the topic being edited, otherwise becomes the main print
+$('#formDlg').addEventListener('paste', e => {
+  const imgs = [...e.clipboardData.files].filter(f => f.type.startsWith('image/'));
+  if (!imgs.length) return;
+  e.preventDefault();
+  const i = e.target.closest('[data-i]')?.dataset.i;
+  if (i != null) { draft.topics[i].images.push(...imgs); renderTopics(); $(`#topics [data-i="${i}"] textarea`).focus(); }
+  else { draft.mainImage = imgs[0]; renderMain(); }
+});
 $('#newBtn').onclick = () => openForm();
 
 // ---- Backup (JSON with images as data URLs) ----
