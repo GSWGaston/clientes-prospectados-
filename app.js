@@ -33,11 +33,12 @@ function render() {
   const q = $('#search').value.trim().toLowerCase();
   $('#empty').hidden = clients.length > 0;
   $('#grid').innerHTML = clients
-    .filter(c => `${c.name} ${c.location}`.toLowerCase().includes(q))
+    .filter(c => `${c.name} ${c.category} ${c.location}`.toLowerCase().includes(q))
     .map(c => `
       <button class="card" data-id="${esc(c.id)}">
         ${c.mainImage ? `<img src="${src(c.mainImage)}" alt="">` : '<div class="noimg">Sem print</div>'}
         <div class="body">
+          ${c.category ? `<span class="tag">${esc(c.category)}</span>` : ''}
           <h3>${esc(c.name)}</h3>
           ${c.location ? `<p class="muted">📍 ${esc(c.location)}</p>` : ''}
           <p><span class="badge ${c.hasSite ? 'yes' : 'no'}">${c.hasSite ? 'Tem site' : 'Sem site'}</span>
@@ -58,7 +59,7 @@ function openView(c) {
   const maps = c.mapsUrl ? href(c.mapsUrl)
     : c.location ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(c.location) : '';
   $('#viewDlg').innerHTML = `<div class="dlg">
-    <div class="dlg-head"><h2>${esc(c.name)}</h2><button data-close aria-label="Fechar">✕</button></div>
+    <div class="dlg-head"><h2>${esc(c.name)}${c.category ? ` <span class="tag">${esc(c.category)}</span>` : ''}</h2><button data-close aria-label="Fechar">✕</button></div>
     ${c.mainImage ? `<img class="main zoom" src="${src(c.mainImage)}" alt="Print principal">` : ''}
     ${maps ? `<p>📍 ${esc(c.location || 'Local')} — <a href="${maps}" target="_blank" rel="noopener">abrir no mapa</a></p>` : ''}
     <p>🌐 ${c.hasSite ? (c.siteUrl ? `<a href="${href(c.siteUrl)}" target="_blank" rel="noopener">${esc(c.siteUrl)}</a>` : 'Tem site') : 'Não tem site'}</p>
@@ -91,8 +92,10 @@ function openForm(c) {
   draft = c ? { ...c, topics: c.topics.map(t => ({ ...t, images: [...t.images] })) }
     : { id: crypto.randomUUID(), createdAt: Date.now(), name: '', location: '', mapsUrl: '', hasSite: false, siteUrl: '', mainImage: null, topics: [] };
   $('#formTitle').textContent = c ? 'Editar cliente' : 'Novo cliente';
-  for (const k of ['name', 'location', 'mapsUrl', 'siteUrl']) F[k].value = draft[k] || '';
+  for (const k of ['name', 'category', 'location', 'mapsUrl', 'siteUrl']) F[k].value = draft[k] || '';
   F.hasSite.checked = draft.hasSite;
+  // suggests categories already used, so the same tag gets reused
+  $('#categories').innerHTML = [...new Set(clients.map(c => c.category).filter(Boolean))].map(v => `<option value="${esc(v)}">`).join('');
   $('#siteRow').hidden = !draft.hasSite;
   renderMain();
   renderTopics();
@@ -131,7 +134,7 @@ $('#topics').onclick = e => {
 };
 $('#form').onsubmit = async e => {
   e.preventDefault();
-  for (const k of ['name', 'location', 'mapsUrl', 'siteUrl']) draft[k] = F[k].value.trim();
+  for (const k of ['name', 'category', 'location', 'mapsUrl', 'siteUrl']) draft[k] = F[k].value.trim();
   draft.hasSite = F.hasSite.checked;
   try { await put(draft); } catch (err) { return alert('Não foi possível salvar: ' + err.message); }
   $('#formDlg').close();

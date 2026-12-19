@@ -17,6 +17,7 @@ try {
   await page.click('#newBtn');
   await page.fill('[name=name]', 'Padaria <b>Sol</b>');
   await page.fill('[name=location]', 'Rua A, 10');
+  await page.fill('[name=category]', 'Padaria');
   await page.check('[name=hasSite]');
   await page.fill('[name=siteUrl]', 'padariasol.com.br');
   await page.setInputFiles('#mainInput', png);
@@ -32,6 +33,7 @@ try {
   assert.equal(await card.count(), 1);
   assert.match(await card.innerText(), /Padaria <b>Sol<\/b>/); // escaped, not rendered as HTML
   assert.match(await card.innerText(), /Tem site/);
+  assert.match(await card.innerText(), /^PADARIA$/m);
   await card.click();
   assert.equal(await page.locator('#viewDlg .topic img').count(), 2);
   assert.equal(await page.locator('#viewDlg a[href="https://padariasol.com.br"]').count(), 1);

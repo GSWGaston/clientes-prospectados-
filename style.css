@@ -97,3 +97,6 @@ img.main { width: 100%; border-radius: 10px; }
   dialog:not(#lightbox) { width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; border-radius: 0; margin: 0; }
 }
 @media (max-width: 380px) { main { grid-template-columns: 1fr; } }
+[hidden] { display: none !important; }
+.tag { justify-self: start; font-size: .75rem; font-weight: 600; text-transform: uppercase; letter-spacing: .03em; padding: .15rem .55rem; border-radius: 99px; background: #e0e7ff; color: #3730a3; vertical-align: middle; }
+#addTopic { justify-self: start; }
